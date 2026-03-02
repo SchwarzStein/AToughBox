@@ -200,7 +200,12 @@ pub fn ControlMsgHandler(fd: *const u8) {
             StartRootContainer(ptr::null());
         }
         Payload::ExecProcess(process) => {
-            StartExecProcess(fd, process);
+            if is_cc_active() {
+                error!("VM: No OCI-Exec with Confidential Comput enabled.");
+                WriteControlMsgResp(fd, &UCallResp::UCallRespErr(String::from("CC – no OCI Exec")), true);
+            } else {
+                StartExecProcess(fd, process);
+            }
         }
         Payload::WaitContainer(cid) => match LOADER.WaitContainer(cid) {
             Ok(exitStatus) => {
